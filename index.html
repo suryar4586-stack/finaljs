@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JS final task</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      padding: 20px;
+      background: linear-gradient(to right, #441aff, #9face6);
+      min-height: 100vh;
+      margin: 0;
+    }
+    h2 {
+      color: #222;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    .section {
+      margin: 20px auto;
+      padding: 25px;
+      max-width: 600px;
+      border: none;
+      background: #fff;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    }
+    label {
+      display: block;
+      margin: 8px 0;
+      font-weight: 500;
+      color: #444;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="number"] {
+      margin-top: 5px;
+      padding: 10px;
+      width: 100%;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      margin-top: 15px;
+      padding: 12px 25px;
+      background: #007bff;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .result {
+      background: #f6ffed;
+      padding: 15px;
+      border-left: 6px solid #6cfff5;
+      border-radius: 8px;
+      font-family: monospace;
+      color: #333;
+      white-space: pre-wrap;
+    }
+    .error {
+      color: #e63946;
+      font-weight: bold;
+      margin-top: 10px;
+      text-align: center;
+    }
+    #questions div {
+      margin-bottom: 20px;
+      padding: 15px;
+      border-radius: 10px;
+      background: #f8f9fa;
+    }
+    #questions p {
+      font-size: 16px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="section" id="registration">
+    <h2>Registration Form</h2>
+    <label>Name: <input type="text" id="name"></label>
+    <label>Email: <input type="email" id="email"></label>
+    <label>Age: <input type="number" id="age"></label>
+    <button onclick="register()">Register</button>
+    <p class="error" id="regError"></p>
+  </div>
+
+  <div class="section" id="quiz" style="display:none;">
+    <h2>Quiz Section</h2>
+    <div id="questions"></div>
+    <button onclick="submitQuiz()">Submit Answers</button>
+  </div>
+
+  <div class="section" id="result" style="display:none;">
+    <h2>Result Summary</h2>
+    <div id="summary"></div>
+    <h3>JSON Output</h3>
+    <div class="result" id="jsonOutput"></div>
+  </div>
+
+  <script>
+    const questionsData = [
+      { q: "Which is the largest ocean on Earth?", options: ["Atlantic", "Indian", "Pacific", "Arctic"], answer: 2 },
+      { q: "What is the boiling point of water at sea level?", options: ["90°C", "100°C", "110°C", "120°C"], answer: 1 },
+      { q: "Who wrote 'Romeo and Juliet'?", options: ["William Wordsworth", "William Shakespeare", "Charles Dickens", "Jane Austen"], answer: 1 },
+      { q: "Which country is known as the Land of the Rising Sun?", options: ["India", "Japan", "China", "Thailand"], answer: 1 },
+      { q: "How many continents are there in the world?", options: ["5", "6", "7", "8"], answer: 2 },
+      { q: "Which is the smallest prime number?", options: ["0", "1", "2", "3"], answer: 2 },
+      { q: "Which element has the chemical symbol 'O'?", options: ["Gold", "Oxygen", "Osmium", "Ozone"], answer: 1 },
+      { q: "What is the square root of 64?", options: ["6", "7", "8", "9"], answer: 2 },
+      { q: "Which planet has the most moons?", options: ["Earth", "Mars", "Jupiter", "Saturn"], answer: 3 },
+      { q: "Which instrument is used to measure temperature?", options: ["Thermometer", "Barometer", "Hygrometer", "Anemometer"], answer: 0 }
+    ];
+
+    let userData = {};
+    let selectedQuestions = [];
+
+    function register() {
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const age = parseInt(document.getElementById("age").value);
+      const errorEl = document.getElementById("regError");
+
+      if (!name || !email || isNaN(age)) {
+        errorEl.textContent = "All fields are required.";
+        return;
+      }
+      if (age < 12) {
+        errorEl.textContent = "Age must be at least 12.";
+        return;
+      }
+
+      userData = { name, email, age };
+      errorEl.textContent = "";
+      document.getElementById("registration").style.display = "none";
+      document.getElementById("quiz").style.display = "block";
+      generateQuiz();
+    }
+
+    function generateQuiz() {
+      const container = document.getElementById("questions");
+      container.innerHTML = "";
+      selectedQuestions = [];
+
+      while (selectedQuestions.length < 5) {
+        const index = Math.floor(Math.random() * questionsData.length);
+        if (!selectedQuestions.includes(index)) selectedQuestions.push(index);
+      }
+
+      selectedQuestions.forEach((i, idx) => {
+        const q = questionsData[i];
+        const div = document.createElement("div");
+        div.innerHTML = `
+          <p>${idx + 1}. ${q.q}</p>
+          ${q.options.map((opt, j) =>
+            `<label><input type="radio" name="q${idx}" value="${j}"> ${opt}</label><br>`
+          ).join("")}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      selectedQuestions.forEach((i, idx) => {
+        const correct = questionsData[i].answer;
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (selected && parseInt(selected.value) === correct) score++;
+      });
+
+      const percentage = (score / 5) * 100;
+      let grade = "D";
+      if (percentage >= 90) grade = "A";
+      else if (percentage >= 75) grade = "B";
+      else if (percentage >= 50) grade = "C";
+
+      const timestamp = new Date().toLocaleString();
+      const result = { ...userData, score, percentage, grade, timestamp };
+
+      document.getElementById("quiz").style.display = "none";
+      document.getElementById("result").style.display = "block";
+
+      document.getElementById("summary").innerHTML = `
+        Total Marks: ${score}/5<br>
+        Percentage: ${percentage.toFixed(2)}%<br>
+        Grade: ${grade}<br>
+        Timestamp: ${timestamp}
+      `;
+      document.getElementById("jsonOutput").textContent = JSON.stringify(result, null, 2);
+    }
+  </script>
+
+</body>
+</html>
